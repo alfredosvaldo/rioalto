@@ -91,13 +91,6 @@ a:focus-visible,button:focus-visible,input:focus-visible,textarea:focus-visible{
 }
 
 /* Project index */
-.ra2-row{position:relative;display:grid;grid-template-columns:minmax(0,1fr);gap:24px;align-items:baseline;padding:26px 0;border-top:1px solid rgba(246,245,239,.18);color:#F6F5EF;text-decoration:none}
-.ra2-row:hover{color:#F6F5EF}
-.ra2-row-name{font-family:'Host Grotesk',Arial,sans-serif;font-weight:600;font-size:26px;line-height:1.1;letter-spacing:-0.02em;transition:transform .35s cubic-bezier(.16,1,.3,1),color .2s ease}
-.ra2-row:hover .ra2-row-name{transform:translateX(14px);color:#88B53A}
-.ra2-thumb{position:absolute;right:22%;top:50%;width:300px;aspect-ratio:4/3;object-fit:cover;border-radius:4px;opacity:0;transform:translateY(-50%) scale(.92) rotate(-2deg);transition:opacity .25s ease,transform .45s cubic-bezier(.16,1,.3,1);pointer-events:none;z-index:3}
-.ra2-row:hover .ra2-thumb{opacity:1;transform:translateY(-50%) scale(1) rotate(0deg)}
-.ra2-row-img{display:none}
 
 /* Client logos from one sprite */
 .ra2-logo{background-image:url(assets/img/clientes/clientes-sprite.png);background-repeat:no-repeat;background-size:2275.5px 60px;height:60px;opacity:.8}
@@ -120,7 +113,7 @@ a:focus-visible,button:focus-visible,input:focus-visible,textarea:focus-visible{
 .ra2-sec{padding-top:72px !important;padding-bottom:72px !important}
 footer.ra2-sec{padding-top:40px !important;padding-bottom:40px !important}
 .ra2-env-img{min-height:340px !important}
-.ra2-hero{height:680px !important}
+.ra2-hero{height:100svh !important;min-height:560px !important}
 .ra2-intro-photo{transform:none;animation:ra2PhotoOut 1s ease 4s forwards}
 .ra2-head-right{gap:8px}
 .ra2-lang{display:inline-flex;align-items:center;justify-content:center;text-decoration:none;min-width:40px}
@@ -128,10 +121,6 @@ footer.ra2-sec{padding-top:40px !important;padding-bottom:40px !important}
 .ra2-hide-m{display:none !important}
 .ra2-g3,.ra2-g2,.ra2-g5{grid-template-columns:minmax(0,1fr) !important}
 .ra2-acc-body{grid-template-columns:minmax(0,1fr)}
-.ra2-row{grid-template-columns:minmax(0,1fr)}
-.ra2-thumb{display:none}
-.ra2-row{gap:8px !important;padding:28px 0 !important}
-.ra2-row-img{display:block;width:100%;aspect-ratio:4/3;object-fit:cover;border-radius:4px;margin-bottom:10px}
 .ra2-sec{padding-left:20px !important;padding-right:20px !important}
 .ra2-logos{grid-template-columns:repeat(2,minmax(0,1fr)) !important}
 .ra2-hero-copy{left:20px !important;right:20px !important}
@@ -148,6 +137,50 @@ html{scroll-behavior:auto}
 .ra2-in{animation:none;opacity:1;transform:none}
 .ra2-acc-body{animation:none}
 }
+
+/* Featured projects: bento mosaic, clip-path reveal on scroll, slow zoom on hover */
+.ra2-mosaic{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));grid-auto-rows:clamp(180px,17vw,260px);gap:14px}
+.ra2-tile{position:relative;overflow:hidden;border-radius:4px;background:#1E3A2A;color:#F6F5EF;text-decoration:none;isolation:isolate;cursor:zoom-in}
+.ra2-tile img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block;transform:scale(1.04);transition:transform 1.2s cubic-bezier(.16,1,.3,1),filter .6s ease;filter:saturate(.9)}
+.ra2-tile::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(15,33,23,0) 45%,rgba(15,33,23,.85));transition:opacity .5s ease;z-index:1}
+.ra2-tile-cap{position:absolute;left:22px;right:22px;bottom:18px;z-index:2;display:flex;align-items:baseline;gap:12px}
+.ra2-tile-n{font-size:12px;color:#88B53A;font-weight:700;letter-spacing:.08em}
+.ra2-tile-name{font-family:'Host Grotesk',Arial,sans-serif;font-weight:600;font-size:clamp(18px,1.6vw,24px);line-height:1.1;letter-spacing:-0.02em;transition:transform .5s cubic-bezier(.16,1,.3,1)}
+.ra2-tile:hover img,.ra2-tile:focus-visible img{transform:scale(1.12);filter:saturate(1.05)}
+.ra2-tile:hover .ra2-tile-name{transform:translateX(8px)}
+.ra2-tile:nth-child(1){grid-column:1/8;grid-row:span 2}
+.ra2-tile:nth-child(2),.ra2-tile:nth-child(3){grid-column:8/13}
+.ra2-tile:nth-child(4){grid-column:1/5}
+.ra2-tile:nth-child(5){grid-column:5/9}
+.ra2-tile:nth-child(6){grid-column:9/13;grid-row:span 2}
+.ra2-tile:nth-child(7){grid-column:1/9}
+@keyframes ra2Unveil{from{clip-path:inset(18% 10% 18% 10% round 4px);opacity:.2}to{clip-path:inset(0 0 0 0 round 4px);opacity:1}}
+@supports (animation-timeline:view()){
+.ra2-tile{animation:ra2Unveil linear both;animation-timeline:view();animation-range:entry 0% cover 35%}
+}
+@media (max-width:980px){
+.ra2-mosaic{grid-template-columns:minmax(0,1fr);grid-auto-rows:auto}
+.ra2-tile{grid-column:auto !important;grid-row:auto !important;aspect-ratio:4/3}
+}
+@media (prefers-reduced-motion:reduce){.ra2-tile{animation:none !important}.ra2-tile img{transition:none}}
+
+/* Gallery: masonry columns, fade-up on scroll, native <dialog> lightbox */
+.ra2-gal{columns:3 280px;column-gap:14px}
+.ra2-gal button{display:block;width:100%;margin:0 0 14px;padding:0;border:0;background:#1E3A2A;border-radius:4px;overflow:hidden;cursor:zoom-in;break-inside:avoid}
+.ra2-gal img{display:block;width:100%;height:auto;transition:transform .9s cubic-bezier(.16,1,.3,1),filter .5s ease;filter:saturate(.9)}
+.ra2-gal button:hover img,.ra2-gal button:focus-visible img{transform:scale(1.05);filter:saturate(1.05)}
+@keyframes ra2Rise{from{opacity:0;transform:translateY(40px)}to{opacity:1;transform:none}}
+@supports (animation-timeline:view()){.ra2-gal button{animation:ra2Rise linear both;animation-timeline:view();animation-range:entry 0% entry 60%}}
+.ra2-lb{border:0;padding:0;background:transparent;max-width:min(92vw,1400px);max-height:92vh}
+.ra2-lb::backdrop{background:rgba(15,33,23,.92)}
+.ra2-lb img{display:block;max-width:100%;max-height:84vh;border-radius:4px}
+.ra2-lb p{margin:12px 0 0;color:#F6F5EF;font-size:14px;display:flex;justify-content:space-between;gap:16px}
+.ra2-lb button{background:none;border:0;color:#88B53A;font:inherit;font-weight:700;cursor:pointer}
+@media (prefers-reduced-motion:reduce){.ra2-gal button{animation:none !important}.ra2-gal img{transition:none}}
+
+/* Header: tighten nav gaps, switch to burger before nav + CTA overflow */
+.ra2-nav{gap:clamp(18px,2.2vw,40px) !important}
+@media (max-width:1180px){.ra2-nav{display:none !important}.ra2-burger{display:inline-flex !important}}
 </style>
 
 </head>
@@ -195,7 +228,7 @@ html{scroll-behavior:auto}
 </div>
 
 <!-- HERO -->
-<section class="ra2-hero" id="inicio" style="position: relative; z-index: 41; height: 820px; background: #102418; color: #F6F5EF; overflow: hidden">
+<section class="ra2-hero" id="inicio" style="position: relative; z-index: 41; height: 100vh; height: 100svh; min-height: 620px; background: #102418; color: #F6F5EF; overflow: hidden">
 <div aria-hidden="true" class="ra2-media">
 <video autoplay="autoplay" class="ra2-vid" loop="loop" muted="muted" playsinline="playsinline" poster="assets/img/hero-poster.jpg" preload="auto"><source src="assets/video/hero-loop-720-movil.mp4" type="video/mp4" media="(max-width: 980px)"><source src="assets/video/hero-loop-1080.mp4" type="video/mp4"></video>
 <div class="ra2-intro-photo"></div>
@@ -258,7 +291,7 @@ html{scroll-behavior:auto}
 </button>
 
 <div class="ra2-acc-body" data-acc-body="0" id="svc-0">
-<p style="margin: 0; font-size: 18px; line-height: 1.55; color: #2E4236; max-width: 520px">Demolición, desmantelamiento y preparación de terreno para que el proyecto parta en limpio, con maquinaria propia y permisos al día.</p>
+<p style="margin: 0; font-size: 18px; line-height: 1.55; color: #2E4236; max-width: 520px">Preparamos su obra, en donde realizamos demoliciones y movimientos de tierra con maquinaria especializada, dejando el sitio limpio, nivelado y listo para construir.</p>
 <ul style="list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 10px">
 
 <li style="display: flex; gap: 12px; font-size: 15px; line-height: 1.45"><img alt="" src="assets/img/isotipo.png" style="width: 14px; height: 14px; flex: none; margin-top: 3px"/>Demoliciones masivas y técnicas</li>
@@ -351,41 +384,20 @@ html{scroll-behavior:auto}
 </div>
 <ol class="ra2-g5" style="list-style: none; margin: 0; padding: 0; position: relative; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 24px">
 
-<li><span aria-hidden="true" style="display: block; width: 16px; height: 16px; border-radius: 999px; background: #88B53A"></span><p style="margin: 28px 0 0; font-size: 13px; color: rgba(246,245,239,0.6)">1</p><h3 style="margin: 6px 0 0; font-family: 'Host Grotesk', Arial, sans-serif; font-weight: 600; font-size: 22px; letter-spacing: -0.01em">Levantamiento y permisos</h3><p style="margin: 10px 0 0; font-size: 15px; line-height: 1.5; color: rgba(246,245,239,0.75)">Inspección, plan de trabajo y permisos antes de entrar con máquinas.</p></li>
+<li><span aria-hidden="true" style="display: block; width: 16px; height: 16px; border-radius: 999px; background: #88B53A"></span><p style="margin: 28px 0 0; font-size: 13px; color: rgba(246,245,239,0.6)">1</p><h3 style="margin: 6px 0 0; font-family: 'Host Grotesk', Arial, sans-serif; font-weight: 600; font-size: 22px; letter-spacing: -0.01em">Levantamiento y permisos</h3></li>
 
-<li><span aria-hidden="true" style="display: block; width: 16px; height: 16px; border-radius: 999px; background: #88B53A"></span><p style="margin: 28px 0 0; font-size: 13px; color: rgba(246,245,239,0.6)">2</p><h3 style="margin: 6px 0 0; font-family: 'Host Grotesk', Arial, sans-serif; font-weight: 600; font-size: 22px; letter-spacing: -0.01em">Ejecución en faena</h3><p style="margin: 10px 0 0; font-size: 15px; line-height: 1.5; color: rgba(246,245,239,0.75)">Equipos propios y estándar de seguridad de faena minera.</p></li>
+<li><span aria-hidden="true" style="display: block; width: 16px; height: 16px; border-radius: 999px; background: #88B53A"></span><p style="margin: 28px 0 0; font-size: 13px; color: rgba(246,245,239,0.6)">2</p><h3 style="margin: 6px 0 0; font-family: 'Host Grotesk', Arial, sans-serif; font-weight: 600; font-size: 22px; letter-spacing: -0.01em">Ejecución en faena</h3></li>
 
-<li><span aria-hidden="true" style="display: block; width: 16px; height: 16px; border-radius: 999px; background: #88B53A"></span><p style="margin: 28px 0 0; font-size: 13px; color: rgba(246,245,239,0.6)">3</p><h3 style="margin: 6px 0 0; font-family: 'Host Grotesk', Arial, sans-serif; font-weight: 600; font-size: 22px; letter-spacing: -0.01em">Segregación en obra</h3><p style="margin: 10px 0 0; font-size: 15px; line-height: 1.5; color: rgba(246,245,239,0.75)">Ferroso, no ferroso, RCD y RESPEL, cada uno con su ruta.</p></li>
+<li><span aria-hidden="true" style="display: block; width: 16px; height: 16px; border-radius: 999px; background: #88B53A"></span><p style="margin: 28px 0 0; font-size: 13px; color: rgba(246,245,239,0.6)">3</p><h3 style="margin: 6px 0 0; font-family: 'Host Grotesk', Arial, sans-serif; font-weight: 600; font-size: 22px; letter-spacing: -0.01em">Segregación en obra</h3></li>
 
-<li><span aria-hidden="true" style="display: block; width: 16px; height: 16px; border-radius: 999px; background: #88B53A"></span><p style="margin: 28px 0 0; font-size: 13px; color: rgba(246,245,239,0.6)">4</p><h3 style="margin: 6px 0 0; font-family: 'Host Grotesk', Arial, sans-serif; font-weight: 600; font-size: 22px; letter-spacing: -0.01em">Transporte autorizado</h3><p style="margin: 10px 0 0; font-size: 15px; line-height: 1.5; color: rgba(246,245,239,0.75)">Camiones autorizados por la SEREMI de Salud y contenedores de 8 a 20 m³ en obra.</p></li>
+<li><span aria-hidden="true" style="display: block; width: 16px; height: 16px; border-radius: 999px; background: #88B53A"></span><p style="margin: 28px 0 0; font-size: 13px; color: rgba(246,245,239,0.6)">4</p><h3 style="margin: 6px 0 0; font-family: 'Host Grotesk', Arial, sans-serif; font-weight: 600; font-size: 22px; letter-spacing: -0.01em">Transporte autorizado</h3></li>
 
-<li><span aria-hidden="true" style="display: block; width: 16px; height: 16px; border-radius: 999px; background: #88B53A"></span><p style="margin: 28px 0 0; font-size: 13px; color: rgba(246,245,239,0.6)">5</p><h3 style="margin: 6px 0 0; font-family: 'Host Grotesk', Arial, sans-serif; font-weight: 600; font-size: 22px; letter-spacing: -0.01em">Disposición y certificado</h3><p style="margin: 10px 0 0; font-size: 15px; line-height: 1.5; color: rgba(246,245,239,0.75)">Destino final autorizado y certificado para tu carpeta.</p></li>
+<li><span aria-hidden="true" style="display: block; width: 16px; height: 16px; border-radius: 999px; background: #88B53A"></span><p style="margin: 28px 0 0; font-size: 13px; color: rgba(246,245,239,0.6)">5</p><h3 style="margin: 6px 0 0; font-family: 'Host Grotesk', Arial, sans-serif; font-weight: 600; font-size: 22px; letter-spacing: -0.01em">Disposición y certificado</h3></li>
 
 </ol>
 </div>
-<div class="ra2-g2" style="margin-top: 88px; display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); gap: 24px; align-items: stretch">
-<div style="position: relative; border-radius: 4px; overflow: hidden; min-height: 360px; background: #1E3A2A"><video aria-hidden="true" autoplay="autoplay" loop="loop" muted="muted" playsinline="playsinline" src="assets/video/proceso-loop-720.mp4" style="position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; display: block"></video></div>
-<div style="background: #F6F5EF; color: #102418; border-radius: 4px; padding: 36px; display: flex; flex-direction: column; justify-content: space-between; gap: 28px">
-<div>
-<p style="margin: 0; font-size: 13px; color: #4F7A1C; font-weight: 700">Ejemplo</p>
-<p style="margin: 8px 0 0; font-family: 'Host Grotesk', Arial, sans-serif; font-weight: 700; font-size: 24px; letter-spacing: -0.02em">Certificado de disposición final</p>
-</div>
-<dl style="margin: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px 24px; font-size: 15px">
-
-<div><dt style="color: #4B5E52; font-size: 13px">Generador</dt><dd style="margin: 4px 0 0; font-weight: 700">Tu empresa y faena</dd></div>
-
-<div><dt style="color: #4B5E52; font-size: 13px">Material</dt><dd style="margin: 4px 0 0; font-weight: 700">Ferroso</dd></div>
-
-<div><dt style="color: #4B5E52; font-size: 13px">Cantidad</dt><dd style="margin: 4px 0 0; font-weight: 700">Toneladas según romana</dd></div>
-
-<div><dt style="color: #4B5E52; font-size: 13px">Transporte</dt><dd style="margin: 4px 0 0; font-weight: 700">Autorizado por la SEREMI de Salud</dd></div>
-
-<div><dt style="color: #4B5E52; font-size: 13px">Destino final</dt><dd style="margin: 4px 0 0; font-weight: 700">Instalación autorizada</dd></div>
-
-<div><dt style="color: #4B5E52; font-size: 13px">N° certificado</dt><dd style="margin: 4px 0 0; font-weight: 700">Folio único</dd></div>
-
-</dl>
-</div>
+<div style="margin-top: 88px">
+<div style="position: relative; border-radius: 4px; overflow: hidden; aspect-ratio: 16 / 5; max-height: 380px; min-height: 200px; background: #1E3A2A"><video aria-hidden="true" autoplay="autoplay" loop="loop" muted="muted" playsinline="playsinline" src="assets/video/proceso-loop-720.mp4" style="position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; display: block"></video></div>
 </div>
 </section>
 <!-- ENVIRONMENT + RECYCLING -->
@@ -410,7 +422,7 @@ html{scroll-behavior:auto}
 
 </div>
 </div>
-<div class="ra2-env-img" style="border-radius: 4px; overflow: hidden; min-height: 520px; background: #102418"><img alt="Acopio de material ferroso listo para reciclaje" src="assets/img/reciclaje-hierro.jpg" style="width: 100%; height: 100%; object-fit: cover; display: block"/></div>
+<div class="ra2-env-img" style="border-radius: 4px; overflow: hidden; min-height: 520px; background: #102418"><video aria-hidden="true" autoplay="autoplay" loop="loop" muted="muted" playsinline="playsinline" poster="assets/img/chatarra-poster.jpg" preload="metadata" src="assets/video/chatarra-loop-720.mp4" style="width: 100%; height: 100%; object-fit: cover; display: block; filter: saturate(.85) contrast(1.05)"></video></div>
 </div>
 </section>
 <!-- PROJECT INDEX -->
@@ -419,51 +431,36 @@ html{scroll-behavior:auto}
 <h2 style="grid-column: 1 / span 6; margin: 0; font-family: 'Host Grotesk', Arial, sans-serif; font-weight: 700; font-size: clamp(32px, 3.6vw, 54px); line-height: 1.02; letter-spacing: -0.03em">Proyectos destacados</h2>
 <p style="grid-column: 9 / span 4; margin: 0; align-self: end; font-size: 15px; line-height: 1.5; color: rgba(246,245,239,0.7)">Una selección de faenas mineras, plantas industriales y obras urbanas.</p>
 </div>
-<div style="border-bottom: 1px solid rgba(246,245,239,0.18)">
-
-<a class="ra2-row" href="#proyectos">
-<img alt="Quebrada Blanca, Teck" class="ra2-row-img" src="assets/img/proyectos/quebrada-blanca.jpg"/>
-<span class="ra2-row-name">Quebrada Blanca, Teck</span>
-<img alt="" class="ra2-thumb" src="assets/img/proyectos/quebrada-blanca.jpg"/>
-</a>
-
-<a class="ra2-row" href="#proyectos">
-<img alt="Cota 4.000, Codelco Andina" class="ra2-row-img" src="assets/img/proyectos/cota-4000.jpg"/>
-<span class="ra2-row-name">Cota 4.000, Codelco Andina</span>
-<img alt="" class="ra2-thumb" src="assets/img/proyectos/cota-4000.jpg"/>
-</a>
-
-<a class="ra2-row" href="#proyectos">
-<img alt="Cenco Rancagua" class="ra2-row-img" src="assets/img/proyectos/cenco-rancagua.jpg"/>
-<span class="ra2-row-name">Cenco Rancagua</span>
-<img alt="" class="ra2-thumb" src="assets/img/proyectos/cenco-rancagua.jpg"/>
-</a>
-
-<a class="ra2-row" href="#proyectos">
-<img alt="Puerto Michilla" class="ra2-row-img" src="assets/img/proyectos/puerto-michilla.jpg"/>
-<span class="ra2-row-name">Puerto Michilla</span>
-<img alt="" class="ra2-thumb" src="assets/img/proyectos/puerto-michilla.jpg"/>
-</a>
-
-<a class="ra2-row" href="#proyectos">
-<img alt="Aguas Antofagasta" class="ra2-row-img" src="assets/img/proyectos/aguas-antofagasta.jpg"/>
-<span class="ra2-row-name">Aguas Antofagasta</span>
-<img alt="" class="ra2-thumb" src="assets/img/proyectos/aguas-antofagasta.jpg"/>
-</a>
-
-<a class="ra2-row" href="#proyectos">
-<img alt="Planta Concón, ENAP" class="ra2-row-img" src="assets/img/proyectos/planta-concon.jpg"/>
-<span class="ra2-row-name">Planta Concón, ENAP</span>
-<img alt="" class="ra2-thumb" src="assets/img/proyectos/planta-concon.jpg"/>
-</a>
-
-<a class="ra2-row" href="#proyectos">
-<img alt="Claudio Arrau 9494, Pudahuel" class="ra2-row-img" src="assets/img/proyectos/pudahuel.jpg"/>
-<span class="ra2-row-name">Claudio Arrau 9494, Pudahuel</span>
-<img alt="" class="ra2-thumb" src="assets/img/proyectos/pudahuel.jpg"/>
-</a>
-
+<div class="ra2-mosaic">
+<a class="ra2-tile" href="#proyectos"><img alt="Quebrada Blanca, Teck" loading="lazy" src="assets/img/proyectos/quebrada-blanca.jpg"/><span class="ra2-tile-cap"><span class="ra2-tile-n">01</span><span class="ra2-tile-name">Quebrada Blanca, Teck</span></span></a>
+<a class="ra2-tile" href="#proyectos"><img alt="Cota 4.000, Codelco Andina" loading="lazy" src="assets/img/proyectos/cota-4000.jpg"/><span class="ra2-tile-cap"><span class="ra2-tile-n">02</span><span class="ra2-tile-name">Cota 4.000, Codelco Andina</span></span></a>
+<a class="ra2-tile" href="#proyectos"><img alt="Cenco Rancagua" loading="lazy" src="assets/img/proyectos/cenco-rancagua.jpg"/><span class="ra2-tile-cap"><span class="ra2-tile-n">03</span><span class="ra2-tile-name">Cenco Rancagua</span></span></a>
+<a class="ra2-tile" href="#proyectos"><img alt="Puerto Michilla" loading="lazy" src="assets/img/proyectos/puerto-michilla.jpg"/><span class="ra2-tile-cap"><span class="ra2-tile-n">04</span><span class="ra2-tile-name">Puerto Michilla</span></span></a>
+<a class="ra2-tile" href="#proyectos"><img alt="Aguas Antofagasta" loading="lazy" src="assets/img/proyectos/aguas-antofagasta.jpg"/><span class="ra2-tile-cap"><span class="ra2-tile-n">05</span><span class="ra2-tile-name">Aguas Antofagasta</span></span></a>
+<a class="ra2-tile" href="#proyectos"><img alt="Planta Concón, ENAP" loading="lazy" src="assets/img/proyectos/planta-concon.jpg"/><span class="ra2-tile-cap"><span class="ra2-tile-n">06</span><span class="ra2-tile-name">Planta Concón, ENAP</span></span></a>
+<a class="ra2-tile" href="#proyectos"><img alt="Claudio Arrau 9494, Pudahuel" loading="lazy" src="assets/img/proyectos/pudahuel.jpg"/><span class="ra2-tile-cap"><span class="ra2-tile-n">07</span><span class="ra2-tile-name">Claudio Arrau 9494, Pudahuel</span></span></a>
 </div>
+</section>
+<!-- GALLERY -->
+<section class="ra2-sec" id="galeria" style="background: #0F2117; color: #F6F5EF; padding: 0 48px 112px">
+<div class="ra2-g12" style="display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 24px; margin-bottom: 36px; padding-top: 80px; border-top: 1px solid rgba(246,245,239,0.12)">
+<h2 style="grid-column: 1 / span 6; margin: 0; font-family: 'Host Grotesk', Arial, sans-serif; font-weight: 700; font-size: clamp(32px, 3.6vw, 54px); line-height: 1.02; letter-spacing: -0.03em">Galería</h2>
+</div>
+<div class="ra2-gal">
+<button type="button"><img alt="Demolición mall Cenco Rancagua" loading="lazy" src="assets/img/galeria/galeria-01.jpg"/></button>
+<button type="button"><img alt="Martillo hidráulico listo para operar" loading="lazy" src="assets/img/galeria/galeria-02.jpg"/></button>
+<button type="button"><img alt="Movimiento de tierra Ruta 5" loading="lazy" src="assets/img/galeria/galeria-03.jpg"/></button>
+<button type="button"><img alt="Excavadora entre escombros" loading="lazy" src="assets/img/galeria/galeria-04.jpg"/></button>
+<button type="button"><img alt="Desarme de fachada con EPP" loading="lazy" src="assets/img/galeria/galeria-05.jpg"/></button>
+<button type="button"><img alt="Excavadora y camión tolva" loading="lazy" src="assets/img/galeria/galeria-06.jpg"/></button>
+<button type="button"><img alt="Demolición mecánica de fachada" loading="lazy" src="assets/img/galeria/galeria-07.jpg"/></button>
+<button type="button"><img alt="Trabajo en altura con alzahombre" loading="lazy" src="assets/img/galeria/galeria-08.jpg"/></button>
+<button type="button"><img alt="Carguío de escombros a contenedor" loading="lazy" src="assets/img/galeria/galeria-09.jpg"/></button>
+<button type="button"><img alt="Carguío de material en terreno" loading="lazy" src="assets/img/galeria/galeria-10.jpg"/></button>
+<button type="button"><img alt="Demolición con supresión de polvo" loading="lazy" src="assets/img/galeria/galeria-11.jpg"/></button>
+<button type="button"><img alt="Excavación y retiro de escombros" loading="lazy" src="assets/img/galeria/galeria-12.jpg"/></button>
+</div>
+<dialog class="ra2-lb" id="ra2-lb"><img alt="" src=""/><p><span></span><button type="button">Cerrar</button></p></dialog>
 </section>
 <!-- CLIENTS -->
 <section class="ra2-sec" style="padding: 96px 48px">
@@ -570,7 +567,7 @@ html{scroll-behavior:auto}
 <div class="ra2-g2" style="display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: 80px; align-items: start">
 <div>
 <h2 style="margin: 0; font-family: 'Host Grotesk', Arial, sans-serif; font-weight: 700; font-size: clamp(32px, 3.6vw, 54px); line-height: 1.02; letter-spacing: -0.03em">Seguridad que se puede auditar.</h2>
-<p style="margin: 24px 0 0; font-size: 17px; line-height: 1.55; color: rgba(246,245,239,0.8); max-width: 440px">Personal con EPP completo y cada etapa documentada, para que tu equipo de seguridad pueda revisarla.</p>
+<p style="margin: 24px 0 0; font-size: 17px; line-height: 1.55; color: rgba(246,245,239,0.8); max-width: 440px">Cumplimos los estándares de seguridad de las faenas más exigentes y mantenemos todo documentado para que su equipo lo pueda auditar.</p>
 </div>
 <ul style="list-style: none; margin: 0; padding: 0; border-top: 1px solid rgba(246,245,239,0.25)">
 
@@ -663,6 +660,16 @@ html{scroll-behavior:auto}
   }
 })();
 
+</script>
+<script>
+(function () {
+  var lb = document.getElementById('ra2-lb'); if (!lb || !lb.showModal) return;
+  var img = lb.querySelector('img'), cap = lb.querySelector('span');
+  document.querySelectorAll('.ra2-gal button, .ra2-tile').forEach(function (b) {
+    b.addEventListener('click', function (e) { e.preventDefault(); var i = b.querySelector('img'); img.src = i.src; img.alt = i.alt; cap.textContent = b.classList.contains('ra2-tile') ? i.alt : ''; lb.showModal(); });
+  });
+  lb.addEventListener('click', function (e) { if (e.target === lb || e.target.tagName === 'BUTTON') lb.close(); });
+})();
 </script>
 </body>
 </html>
