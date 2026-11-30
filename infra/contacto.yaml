@@ -1,0 +1,78 @@
+AWSTemplateFormatVersion: '2010-09-09'
+Description: Formulario de contacto de empresasrioalto.cl - Lambda Function URL que envia el correo con SES.
+# Deploy:  aws cloudformation deploy --profile wedding-admin --region us-east-1 --stack-name rio-alto-contacto \
+#            --template-file infra/contacto.yaml --capabilities CAPABILITY_IAM --tags Application=rio-alto-web
+# (lo hace infra/deploy.sh). El output Url va en FORM_URL de index.html y en/index.html.
+# SES en sandbox solo envia a direcciones del dominio verificado: el destino debe ser @empresasrioalto.cl.
+
+Parameters:
+  To: {Type: String, Default: contacto@empresasrioalto.cl}
+  ZoneId: {Type: String, Default: Z09524813DGNVMN9MG6O3}
+
+Resources:
+  Identity:
+    Type: AWS::SES::EmailIdentity
+    Properties: {EmailIdentity: empresasrioalto.cl}
+  Dkim:
+    Type: AWS::Route53::RecordSetGroup
+    Properties:
+      HostedZoneId: !Ref ZoneId
+      RecordSets:
+        - {Name: !GetAtt Identity.DkimDNSTokenName1, Type: CNAME, TTL: '1800', ResourceRecords: [!GetAtt Identity.DkimDNSTokenValue1]}
+        - {Name: !GetAtt Identity.DkimDNSTokenName2, Type: CNAME, TTL: '1800', ResourceRecords: [!GetAtt Identity.DkimDNSTokenValue2]}
+        - {Name: !GetAtt Identity.DkimDNSTokenName3, Type: CNAME, TTL: '1800', ResourceRecords: [!GetAtt Identity.DkimDNSTokenValue3]}
+
+  Role:
+    Type: AWS::IAM::Role
+    Properties:
+      AssumeRolePolicyDocument: {Statement: [{Effect: Allow, Principal: {Service: lambda.amazonaws.com}, Action: sts:AssumeRole}]}
+      ManagedPolicyArns: [arn:aws:iam::aws:policy/service-role/AWSLambdaBasicExecutionRole]
+      Policies:
+        - PolicyName: ses
+          PolicyDocument: {Statement: [{Effect: Allow, Action: ses:SendEmail, Resource: '*', Condition: {StringEquals: {'ses:FromAddress': web@empresasrioalto.cl}}}]}
+
+  Fn:
+    Type: AWS::Lambda::Function
+    Properties:
+      Runtime: nodejs22.x
+      Handler: index.handler
+      Role: !GetAtt Role.Arn
+      Timeout: 10
+      ReservedConcurrentExecutions: 2   # ponytail: tope anti-spam simple; agregar captcha si llega basura
+      Environment: {Variables: {TO: !Ref To, FROM: web@empresasrioalto.cl}}
+      Code:
+        ZipFile: |
+          const {SESv2Client, SendEmailCommand} = require('@aws-sdk/client-sesv2');
+          const ses = new SESv2Client();
+          const res = (statusCode, body) => ({statusCode, headers: {'content-type': 'application/json'}, body: JSON.stringify(body)});
+          exports.handler = async (event) => {
+            let d;
+            try { d = JSON.parse(event.isBase64Encoded ? Buffer.from(event.body, 'base64').toString() : event.body || '{}'); } catch { return res(400, {error: 'json'}); }
+            const s = (k, max) => String(d[k] ?? '').trim().slice(0, max);
+            if (s('web', 10)) return res(200, {ok: true});   // honeypot: los bots llenan el campo oculto
+            const nombre = s('nombre', 200).replace(/[\r\n]+/g, ' '), correo = s('correo', 200), tel = s('tel', 50), msg = s('msg', 5000);
+            if (!nombre || !msg || !/^[^\s@<>,;"]+@[^\s@<>,;"]+\.[^\s@<>,;"]+$/.test(correo)) return res(400, {error: 'campos'});
+            await ses.send(new SendEmailCommand({
+              FromEmailAddress: `Web Río Alto <${process.env.FROM}>`,
+              Destination: {ToAddresses: [process.env.TO]},
+              ReplyToAddresses: [correo],
+              Content: {Simple: {Subject: {Data: `Cotización web: ${nombre}`}, Body: {Text: {Data: `Nombre: ${nombre}\nCorreo: ${correo}\nTeléfono: ${tel}\n\n${msg}`}}}}
+            }));
+            return res(200, {ok: true});
+          };
+
+  Url:
+    Type: AWS::Lambda::Url
+    Properties:
+      TargetFunctionArn: !Ref Fn
+      AuthType: NONE
+      Cors: {AllowOrigins: ['https://empresasrioalto.cl', 'https://www.empresasrioalto.cl', 'http://localhost:8765'], AllowMethods: [POST], AllowHeaders: [content-type], MaxAge: 3600}
+  UrlPermission:
+    Type: AWS::Lambda::Permission
+    Properties: {FunctionName: !Ref Fn, Action: lambda:InvokeFunctionUrl, Principal: '*', FunctionUrlAuthType: NONE}
+  UrlInvokePermission:
+    Type: AWS::Lambda::Permission
+    Properties: {FunctionName: !Ref Fn, Action: lambda:InvokeFunction, Principal: '*', InvokedViaFunctionUrl: true}
+
+Outputs:
+  Url: {Value: !GetAtt Url.FunctionUrl}

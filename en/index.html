@@ -260,6 +260,7 @@ html{scroll-behavior:auto}
 /* Header: tighten nav gaps, switch to burger before nav + CTA overflow */
 .ra2-nav{gap:clamp(18px,2.2vw,40px) !important}
 @media (max-width:1180px){.ra2-nav{display:none !important}.ra2-burger{display:inline-flex !important}}
+video::-webkit-media-controls-start-playback-button,video::-webkit-media-controls{display:none!important}
 </style>
 
 </head>
@@ -759,9 +760,9 @@ html{scroll-behavior:auto}
 })();
 </script>
 <script>
-// Formulario de contacto -> Lambda + SES (contacto/template.yaml). FORM_URL = output Url del stack rio-alto-contacto.
+// Formulario de contacto -> Lambda + SES (infra/contacto.yaml). FORM_URL = output Url del stack rio-alto-contacto.
 (function () {
-  var FORM_URL = 'PENDIENTE', f = document.getElementById('v2-form'), st = document.getElementById('v2-estado');
+  var FORM_URL = 'https://o4owvfrlfm5oo2zi26nmdwhdoe0dzaan.lambda-url.us-east-1.on.aws/', f = document.getElementById('v2-form'), st = document.getElementById('v2-estado');
   f.addEventListener('submit', function (e) {
     e.preventDefault();
     var b = f.querySelector('button'); b.disabled = true; st.textContent = 'Sending…';
@@ -770,6 +771,17 @@ html{scroll-behavior:auto}
       .catch(function () { st.textContent = 'Could not send. Email contacto@empresasrioalto.cl or call us.'; })
       .finally(function () { b.disabled = false; });
   });
+})();
+</script>
+<script>
+// Videos de fondo: si el navegador bloquea el autoplay (modo ahorro de bateria, iOS), reintentar y al primer toque/scroll.
+(function () {
+  var vids = [].slice.call(document.querySelectorAll('video[autoplay]'));
+  function go() { vids.forEach(function (v) { v.muted = true; if (v.paused) { var p = v.play(); if (p && p.catch) p.catch(function () {}); } }); }
+  vids.forEach(function (v) { v.addEventListener('pause', function () { if (!document.hidden) setTimeout(go, 300); }); });
+  ['touchstart', 'click', 'scroll', 'keydown'].forEach(function (e) { window.addEventListener(e, go, {passive: true}); });
+  document.addEventListener('visibilitychange', function () { if (!document.hidden) go(); });
+  go();
 })();
 </script>
 </body>
